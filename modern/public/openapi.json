@@ -131,6 +131,31 @@
         }
       }
     },
+    "/api/classrooms": {
+      "get": {
+        "summary": "Listado de aulas",
+        "tags": ["Aulas"],
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Busca por nombre del aula." }
+        ],
+        "responses": {
+          "200": { "description": "Aulas con su capacidad", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ClassroomList" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/classrooms/{id}": {
+      "get": {
+        "summary": "Aula con sus recursos",
+        "tags": ["Aulas"],
+        "parameters": [{ "$ref": "#/components/parameters/ClassroomId" }],
+        "responses": {
+          "200": { "description": "Detalle del aula", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ClassroomDetail" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/api/users": {
       "get": {
         "summary": "Listado de usuarios (solo administradores)",
@@ -178,7 +203,8 @@
       "SchoolYearId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
       "CareerId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
       "SubjectId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
-      "UserId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+      "UserId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+      "ClassroomId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
     },
     "responses": {
       "Unauthorized": { "description": "Sin sesión", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
@@ -475,6 +501,29 @@
         }
       },
       "UserDetail": { "$ref": "#/components/schemas/UserSummary" },
+      "ClassroomSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "seatNumber": { "type": "integer", "nullable": true }
+        }
+      },
+      "ClassroomList": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/ClassroomSummary" } }
+        }
+      },
+      "ClassroomDetail": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "seatNumber": { "type": "integer", "nullable": true },
+          "resources": { "type": "array", "items": { "type": "string" } }
+        }
+      },
       "MenuResponse": {
         "type": "object",
         "properties": {

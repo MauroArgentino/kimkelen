@@ -2,6 +2,8 @@ import type {
   AnalyticalResponse,
   CareerDetail,
   CareerListResponse,
+  ClassroomDetail,
+  ClassroomListResponse,
   MenuResponse,
   PaginatedStudents,
   SchoolYearDetail,
@@ -146,6 +148,24 @@ export function listUsers(
 
 export function getUser(id: number, signal?: AbortSignal): Promise<UserDetail> {
   return request<UserDetail>(`/api/users/${id}`, signal)
+}
+
+export function listClassrooms(
+  params: { query: string },
+  signal?: AbortSignal,
+): Promise<ClassroomListResponse> {
+  const search = new URLSearchParams()
+  if ('' !== params.query) {
+    search.set('query', params.query)
+  }
+
+  const suffix = '' === search.toString() ? '' : `?${search.toString()}`
+
+  return request<ClassroomListResponse>(`/api/classrooms${suffix}`, signal)
+}
+
+export function getClassroom(id: number, signal?: AbortSignal): Promise<ClassroomDetail> {
+  return request<ClassroomDetail>(`/api/classrooms/${id}`, signal)
 }
 
 export function errorMessage(error: unknown): string {

@@ -165,6 +165,20 @@ export interface UserSummary {
 
 export type UserDetail = UserSummary
 
+export interface ClassroomSummary {
+  id: number
+  name: string
+  seatNumber: number | null
+}
+
+export interface ClassroomDetail extends ClassroomSummary {
+  resources: string[]
+}
+
+export interface ClassroomListResponse {
+  data: ClassroomSummary[]
+}
+
 export interface UserListResponse {
   data: UserSummary[]
 }

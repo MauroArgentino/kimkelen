@@ -64,6 +64,7 @@ php bin/console doctrine:migrations:status
 - [x] Módulo Planes de estudio (listado, detalle por año y API)
 - [x] Módulo Materias (listado, detalle con planes y API)
 - [x] Módulo Usuarios (listado, detalle y API, solo administradores)
+- [x] Módulo Aulas (listado, detalle con recursos y API)
 - [ ] Reportes y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -213,6 +214,24 @@ roles se derivan de `is_super_admin` (`ROLE_ADMIN` + `ROLE_USER` o solo
 `sfGuardUser/index` del menú ya apunta a `/users`; el alta, la edición y la
 activación siguen sin portarse.
 
+## Módulo Aulas
+
+Rutas con el mismo layout legacy:
+
+| Ruta | Contenido |
+|---|---|
+| `/classrooms` | Listado de aulas con su capacidad |
+| `/classrooms/{id}` | Detalle del aula y sus recursos |
+
+El listado replica `classroom` (`name`, `seat_number`) y el detalle agrega los
+recursos desde la tabla intermedia `classroom_resources`. El calendario semanal
+y el alta/edición todavía no están portados. Las consultas están en
+`src/Service/ClassroomService.php` y los DTOs en `src/Api/Dto/`. El ítem legacy
+`classroom/index` del menú ya apunta a `/classrooms`. La pantalla y la API están
+abiertas a cualquier usuario autenticado (credencial `show_classroom`), aunque
+el menú legacy agrupa Aulas bajo Administración y esa sección solo aparece para
+administradores por las otras credenciales del grupo.
+
 ## API JSON (capa moderna, primer corte)
 
 Es de solo lectura y usa la misma sesión del login (`cookie PHPSESSID`). Sin
@@ -233,6 +252,8 @@ responde `404` con el mismo formato.
 | `GET /api/subjects/{id}` | Detalle de la materia y planes que la incluyen |
 | `GET /api/users?query=` | `{data}` con usuarios y roles; requiere `ROLE_ADMIN` |
 | `GET /api/users/{id}` | Detalle del usuario; requiere `ROLE_ADMIN` |
+| `GET /api/classrooms?query=` | `{data}` con aulas y capacidad |
+| `GET /api/classrooms/{id}` | Detalle del aula y sus recursos |
 
 Contrato OpenAPI: `/openapi.json`. Visor Swagger UI: `/api-docs` (ambos públicos).
 
@@ -240,7 +261,8 @@ Las respuestas salen de DTOs en `src/Api/Dto/` serializados con
 `symfony/serializer`; las entidades Doctrine nunca se exponen directamente.
 Las consultas están en `src/Api/StudentApiService.php`,
 `src/Service/SchoolYearService.php`, `src/Service/CareerService.php`,
-`src/Service/SubjectService.php` y `src/Service/UserService.php`; la primera reutiliza `StudentService` y el
+`src/Service/SubjectService.php`, `src/Service/UserService.php` y
+`src/Service/ClassroomService.php`; la primera reutiliza `StudentService` y el
 behaviour del analítico. Esto es lo que consume la SPA: el HTML legacy y la API
 comparten la misma lógica de negocio.
 
@@ -263,7 +285,7 @@ los valores de `.env.local` sobre los exportados al proceso.
 Después, entrá a `/app`. Las rutas internas son `/app/students`,
 `/app/students/{id}`, `/app/school-years`, `/app/school-years/{id}`,
 `/app/careers` y `/app/careers/{id}`, `/app/subjects` y `/app/subjects/{id}`,
-`/app/users` y `/app/users/{id}`;
+`/app/classrooms` y `/app/classrooms/{id}`, `/app/users` y `/app/users/{id}`;
 `SpaController` devuelve el mismo `index.html` para que los refresh funcionen,
 y los assets hashed se sirven desde `/spa/assets/`.
 
@@ -293,7 +315,8 @@ El mismo resultado se consume en tres lugares:
 
 Además de las entradas legacy visibles (`Inicio`, `Alumnos › Listado de
 alumnos`, `Académica › Años lectivos`, `Académica › Plan de estudios`, `Académica ›
-Materias`, `Seguridad › Usuarios`, Ayuda),
+Materias`, `Administración › Datos de referencia › Aulas`, `Seguridad › Usuarios`,
+Ayuda),
 se agregan Flavors, Analítico demo, API JSON y, si está activo, Interfaz
 moderna.
 
@@ -307,7 +330,8 @@ lectivos, su menú y la documentación OpenAPI. `tests/Api/CareerApiTest.php`
 hace lo propio con planes de estudio y el árbol de materias por año.
 `tests/Api/SubjectApiTest.php` cubre materias, sus planes y el menú.
 `tests/Api/UserApiTest.php` cubre usuarios, el 403 para no administradores y el
-menú. `tests/Controller/SpaTest.php`
+menú. `tests/Api/ClassroomApiTest.php` cubre aulas, sus recursos y el acceso de
+un usuario común. `tests/Controller/SpaTest.php`
 verifica que la vista legacy siga siendo el default. Corren con PHPUnit 11 sobre
 una base separada (`kimkelen_modern_test`).
 
@@ -331,6 +355,6 @@ php bin\phpunit --testdox
 > `config/packages/doctrine.yaml` agrega `_test` al nombre de la BD cuando
 > `APP_ENV=test`, así que los tests nunca escriben sobre `kimkelen_modern`.
 
-Próximo paso de esta capa: seguir con los catálogos con datos (aulas, obras
-sociales, tipos de falta) y luego cursos y divisiones, reutilizando la misma API
-y las pantallas de la SPA.
+Próximo paso de esta capa: seguir con los catálogos con datos (obras sociales,
+tipos de falta, tipos de sanción) y luego cursos y divisiones, reutilizando la
+misma API y las pantallas de la SPA.

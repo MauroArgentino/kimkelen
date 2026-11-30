@@ -23,6 +23,8 @@ final class MenuService
         'career/index' => '/careers',
         'subject/index' => '/subjects',
         'sfGuardUser/index' => '/users',
+        'classroom/index' => '/classrooms',
+        '@classroom' => '/classrooms',
     ];
 
     private ?array $items = null;
