@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificado analítico — {{ flavor.label }}</title>
+    <link rel="stylesheet" href="/css/analytics.css" media="all">
+    <link rel="stylesheet" href="/css/print-analytics.css" media="print">
+</head>
+<body class="analytical flavor-{{ flavor_name }}">
+<div class="report-header">
+    <div class="header_row">
+        <div class="title" id="header_analytical_data_left">
+            <dl class="dl-horizontal">
+                <dt>Legajo N°</dt>
+                <dd class="detail">{{ career_student.fileNumber }}</dd>
+                <dt>Carrera</dt>
+                <dd class="detail">{{ career_student.career.careerName }}</dd>
+            </dl>
+        </div>
+        <div id="header_analytical_data_center">
+            <h1>{{ flavor.title }}<small>Certificado analítico</small></h1>
+        </div>
+        <div id="header_analytical_data_right">
+            <dl class="dl-horizontal">
+                <dt>Apellido y nombre</dt>
+                <dd class="detail">{{ student.person.lastname }}, {{ student.person.firstname }}</dd>
+            </dl>
+        </div>
+    </div>
+    <hr>
+</div>
+
+<div class="report-content">
+{% if result.empty %}
+    <div class="notice">El estudiante no tiene materias aprobadas.</div>
+{% else %}
+    {% for year in result.years %}
+        <table class="table gridtable_bordered">
+            <thead>
+                <tr><th colspan="6">Año {{ year.year }}</th></tr>
+                <tr>
+                    <th rowspan="2">Condición</th>
+                    <th rowspan="2">Mes</th>
+                    <th rowspan="2">Año lectivo</th>
+                    <th class="text-left" rowspan="2">Materia</th>
+                    <th colspan="2">Calificación</th>
+                </tr>
+                <tr><th>Nro.</th><th>Estado</th></tr>
+            </thead>
+            <tbody class="analytical_body_table">
+            {% for subject in year.subjects %}
+                <tr>
+                    <td class="text-center">{{ subject.condition ?? '-' }}</td>
+                    <td class="text-center">{{ subject.approvedDate ? subject.approvedDate|spanish_month : '-' }}</td>
+                    <td class="text-center">{{ subject.approvedDate ? subject.approvedDate|date('Y') : '-' }}</td>
+                    <td align="left">
+                        {{ subject.name }}
+                        {% if subject.schoolName %}<small>({{ subject.schoolName }})</small>{% endif %}
+                    </td>
+                    <td class="text-center">{{ subject.mark ?? 'Adeuda' }}</td>
+                    <td class="text-center">{{ subject.approved ? 'Aprobado' : 'Adeuda' }}</td>
+                </tr>
+            {% endfor %}
+                <tr>
+                    <th colspan="5" style="text-align:left !important;">
+                        {{ year.complete ? 'Curso C' : 'Curso I' }}
+                    </th>
+                    <th colspan="1">Promedio: {{ year.average ?? '-' }}</th>
+                </tr>
+            </tbody>
+        </table>
+    {% endfor %}
+
+    <div id="promedio_gral">Promedio general: <span id="promedio_gral_valor">{{ result.totalAverage ?? '-' }}</span></div>
+{% endif %}
+</div>
+
+<p><a href="{{ path('flavor_show', {name: flavor_name}) }}">Volver al flavor {{ flavor.label }}</a></p>
+</body>
+</html>

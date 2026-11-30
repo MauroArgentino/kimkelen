@@ -52,7 +52,8 @@ php bin/console doctrine:migrations:status
 - [x] Entidades generadas desde los 7 archivos `../config/*-schema.yml` (103 entidades, 154 relaciones)
 - [x] Migración inicial con 103 tablas (`migrations/Version20261130000000.php`)
 - [x] Importación de datos de catálogo desde `../data/fixtures` (84.666 registros)
-- [x] Infraestructura de flavors: `demo`, `cnba`, `bba` (selección por `FLAVOR`; reglas de negocio pendientes)
+- [x] Infraestructura de flavors: `demo`, `cnba`, `bba` (selección por `FLAVOR`)
+- [x] Certificado analítico del flavor `demo` (ruta, behaviour y plantilla)
 - [ ] Reportes, API y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -78,5 +79,22 @@ php bin\console app:flavor bba        # guarda FLAVOR=bba en .env.local
 ```
 
 También están las rutas `/flavors` y `/flavors/{name}`. El cambio de flavor se
-aplica al reiniciar el servidor. El port de las clases `behavior` y las
-plantillas específicas de cada flavor es un trabajo posterior.
+aplica al reiniciar el servidor.
+
+### Analítico del flavor demo
+
+Se portó el primer dominio: el certificado analítico. El patrón del legacy
+`BaseAnalyticalBehaviour -> DefaultAnalyticalBehaviour -> DemoAnalyticalBehaviour`
+se conserva con `AbstractAnalyticBehaviour` y una clase por flavor; el factory
+elige la clase según `FLAVOR`.
+
+```powershell
+php bin\console app:seed-analytic-demo
+```
+
+Eso crea una carrera, un estudiante y tres materias aprobadas de prueba. Después
+abrí `/student/1/analytical`. La plantilla y los CSS (`analytics.css` y
+`print-analytics.css`) vienen de `flavors/demo/web/css/`.
+
+Los flavors `cnba` y `bba` usan hoy el comportamiento por defecto; sus reglas
+específicas siguen pendientes.
