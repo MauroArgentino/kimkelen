@@ -42,5 +42,7 @@ services:
             $flavors: '%app.flavors%'
             $current: '%env(FLAVOR)%'
 
+    Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface: '@security.user_password_hasher'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

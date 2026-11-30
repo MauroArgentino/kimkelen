@@ -1,12 +1,15 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Certificado analítico — {{ flavor.label }}</title>
+{% extends 'base.html.twig' %}
+
+{% block title %}Certificado analítico — {{ flavor.label }}{% endblock %}
+
+{% block body_class %}analytical flavor-{{ flavor_name }}{% endblock %}
+
+{% block stylesheets %}
     <link rel="stylesheet" href="/css/analytics.css" media="all">
     <link rel="stylesheet" href="/css/print-analytics.css" media="print">
-</head>
-<body class="analytical flavor-{{ flavor_name }}">
+{% endblock %}
+
+{% block content %}
 <div class="report-header">
     <div class="header_row">
         <div class="title" id="header_analytical_data_left">
@@ -76,5 +79,4 @@
 </div>
 
 <p><a href="{{ path('flavor_show', {name: flavor_name}) }}">Volver al flavor {{ flavor.label }}</a></p>
-</body>
-</html>
+{% endblock %}

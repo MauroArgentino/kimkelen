@@ -1,23 +1,98 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de gestión de alumnos - CeSPI - UNLP">
+    <meta name="keywords" content="Kimkelen, Cespi, unlp, alumnos">
+    <title>{% block title %}Kimkëlen{% endblock %}</title>
 
-        {% block javascripts %}
-        {% endblock %}
+    {# Los mismos CSS del layout demo del legacy #}
+    <link rel="shortcut icon" href="/images/favicon.ico">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/smoothness/jquery-ui-1.7.2.custom.css">
+    <link rel="stylesheet" href="/pmJSCookMenuPlugin/css/ThemePanel/theme.css">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" onload="setFontSize()">
+    {% include 'partials/flashes.html.twig' %}
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+    <div id="wrapper">
+        <div id="header">
+            <div class="logo">
+                <a href="{{ path('home') }}" title="Ir al inicio">
+                    <img src="/images/logo-kimkelen.png" alt="Sistema Alumnos - CeSPI">
+                </a>
+                {% set school_year = current_school_year() %}
+                {% if school_year %}
+                    <div id="header-school-year">Año lectivo vigente: {{ school_year }}</div>
+                {% endif %}
+            </div>
+
+            <div class="navigation">
+                {% if app.user %}
+                    <div class="top_navigation">
+                        <a href="{{ path('app_logout') }}">salir</a>
+                    </div>
+                    <div class="user">Usted ha ingresado como {{ app.user.userIdentifier }}</div>
+                    <div class="version">
+                        <a href="javascript:zoomIn()" title="Agrandar tamaño de letra">
+                            <img src="/images/zoom_plus.png" alt="A+">
+                        </a>
+                        <a href="javascript:zoomOut()" title="Achicar tamaño de letra">
+                            <img src="/images/zoom_minus.png" alt="A-">
+                        </a>
+                    </div>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <div class="user"><strong>Administrador</strong></div>
+                    {% endif %}
+                {% endif %}
+            </div>
+            <div style="clear: both; height: 1px; font-size: 1px">&nbsp;</div>
+        </div>
+
+        <div id="menu-div">
+            <div class="content">
+                {% if app.user %}
+                    <div id="jscookmenu">
+                        <a class="buton" href="{{ path('home') }}">Inicio</a>
+                        <a class="buton" href="{{ path('flavors') }}">Flavors</a>
+                        <a class="buton" href="{{ path('student_analytical', {id: 1}) }}">Analíticos</a>
+                        <span class="buton">Alumnos</span>
+                        <span class="buton">Administración</span>
+                    </div>
+                {% endif %}
+                <div class="search-content">
+                    <form action="{{ path('home') }}" method="get">
+                        <input type="text" name="query" id="query">
+                        <input type="submit" value="Search" class="search">
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="content">
+            {% block content %}{% endblock %}
+        </div>
+
+        <div id="footer">
+            <div class="logo_footer">
+                <a href="{{ path('home') }}" title="Ir al inicio">
+                    <img src="/images/logo-kimkelen-footer.png" alt="Kimkëlen">
+                </a>
+            </div>
+            © {{ 'now'|date('Y') }} | CeSPI-UNLP | 3.10.7
+        </div>
+    </div>
+
+    <script src="/js/jquery.js"></script>
+    <script src="/js/jquery-ui.js"></script>
+    <script src="/js/jquery.cookie.js"></script>
+    <script src="/js/no-conflict.js"></script>
+    <script src="/sfProtoculousPlugin/js/prototype.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/pmJSCookMenuPlugin/js/JSCookMenu.js"></script>
+    <script src="/pmJSCookMenuPlugin/js/ThemePanel/theme.js"></script>
+    {% block javascripts %}{% endblock %}
+</body>
 </html>

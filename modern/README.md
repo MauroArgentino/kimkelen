@@ -54,6 +54,7 @@ php bin/console doctrine:migrations:status
 - [x] Importación de datos de catálogo desde `../data/fixtures` (84.666 registros)
 - [x] Infraestructura de flavors: `demo`, `cnba`, `bba` (selección por `FLAVOR`)
 - [x] Certificado analítico del flavor `demo` (ruta, behaviour y plantilla)
+- [x] Login con usuarios sfGuard + layout legacy de `demo`
 - [ ] Reportes, API y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -64,7 +65,9 @@ Para recargar los catálogos:
 php bin\console app:load-fixtures --force --no-debug
 ```
 
-El comando resuelve las referencias simbólicas de Propel (`country_id: Country_1`, etc.) a IDs reales. Omite las tablas de grupos/permisos de sfGuard y sus passwords; la autenticación se migrará con Symfony Security.
+El comando resuelve las referencias simbólicas de Propel (`country_id: Country_1`, etc.) a IDs reales. Omite las tablas de grupos/permisos de sfGuard; los passwords se importan hasheados con el hasher de Symfony.
+
+Si recargás fixtures, volvé a crear el alumno demo con `php bin\console app:seed-analytic-demo`.
 
 ## Flavors
 
@@ -98,3 +101,22 @@ abrí `/student/1/analytical`. La plantilla y los CSS (`analytics.css` y
 
 Los flavors `cnba` y `bba` usan hoy el comportamiento por defecto; sus reglas
 específicas siguen pendientes.
+
+## Login y look legacy
+
+Todo lo que no sea `/login` o un asset exige sesión. El layout es el de
+`flavors/demo/templates/layout.php`, con sus CSS, imágenes y JS copiados a
+`public/`. Las páginas actuales ya extienden `base.html.twig`.
+
+Usuarios migrados (el `@` de los fixtures se usa solo para escapar el YAML y
+no forma parte del password):
+
+| Usuario | Password | Rol |
+|---|---|---|
+| `admin` | `dm1n1strad0r` | `ROLE_ADMIN` |
+| `desarrollo` | `desarrollo` | `ROLE_ADMIN` |
+| `preceptor` | `pr3c3pt0r` | `ROLE_USER` |
+| `profesor` | `pr0f3s0r` | `ROLE_USER` |
+
+Los grupos/credenciales del legacy todavía no se mapean a permisos finos.
+El menú superior es estático hasta portar `apps/backend/config/menu.yml`.

@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Kimkëlen modernizado</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
+
+{% block title %}Kimkëlen modernizado{% endblock %}
+
+{% block content %}
     <h1>Kimkëlen sobre Symfony 7.4 LTS</h1>
     <p>Fork no oficial de Kimkëlen {{ upstream_version }} (CeSPI - UNLP), ejecutándose sin Docker.</p>
     <ul>
@@ -13,5 +11,5 @@
         <li>Flavor activo: <a href="{{ path('flavor_show', {name: flavor_name}) }}">{{ flavor.label }}</a> — {{ flavor.description }}</li>
     </ul>
     <p><a href="{{ path('flavors') }}">Ver los 3 flavors disponibles</a></p>
-</body>
-</html>
+    <p><a href="{{ path('student_analytical', {id: 1}) }}">Ver certificado analítico de prueba</a></p>
+{% endblock %}

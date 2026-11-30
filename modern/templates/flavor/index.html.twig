@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Flavors de Kimkëlen</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
+
+{% block title %}Flavors de Kimkëlen{% endblock %}
+
+{% block content %}
     <h1>Flavors disponibles</h1>
     <p>Un <strong>flavor</strong> es una personalización de Kimkëlen para una institución:
        plantillas, traducciones, reglas de negocio y estilos propios.</p>
@@ -18,7 +16,4 @@
         </li>
     {% endfor %}
     </ul>
-
-    <p><a href="{{ path('home') }}">Volver al inicio</a></p>
-</body>
-</html>
+{% endblock %}

@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Flavor {{ flavor.label }}</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
+
+{% block title %}Flavor {{ flavor.label }}{% endblock %}
+
+{% block content %}
     <h1>{{ flavor.title }} — flavor {{ flavor.label }}</h1>
 
     <p>{{ flavor.description }}</p>
@@ -16,5 +14,4 @@
     </dl>
 
     <p><a href="{{ path('flavors') }}">Ver todos los flavors</a></p>
-</body>
-</html>
+{% endblock %}

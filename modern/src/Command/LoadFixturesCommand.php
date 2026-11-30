@@ -2,8 +2,10 @@
 
 namespace App\Command;
 
+use App\Entity\SfGuardUser;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -32,8 +34,10 @@ final class LoadFixturesCommand extends Command
     /** @var array<int, string> */
     private array $unresolvedDetails = [];
 
-    public function __construct(private readonly EntityManagerInterface $em)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly UserPasswordHasherInterface $hasher,
+    ) {
         parent::__construct();
     }
 
@@ -140,6 +144,14 @@ final class LoadFixturesCommand extends Command
                             if (!isset($fieldByColumn[$column])) {
                                 $this->skippedFields++;
                                 $this->skippedFieldNames[(string) $column] = ($this->skippedFieldNames[(string) $column] ?? 0) + 1;
+                                continue;
+                            }
+
+                            // sfGuard guardaba passwords en claro en los fixtures;
+                            // Symfony los almacena hasheados.
+                            if ($entityClass === SfGuardUser::class && $column === 'password') {
+                                $user = (new SfGuardUser())->setUsername((string) ($values['username'] ?? ''));
+                                $row['password'] = $this->hasher->hashPassword($user, ltrim((string) $value, '@'));
                                 continue;
                             }
 
