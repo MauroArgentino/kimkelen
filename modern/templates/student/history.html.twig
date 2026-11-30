@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historia de {{ student.person ? student.person.lastname ~ ', ' ~ student.person.firstname : student.globalFileNumber }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/history.css">
+{% endblock %}
+
+{% block content %}
+<div id="sf_admin_container">
+    <h1>Historia de {{ student.person ? student.person.lastname ~ ', ' ~ student.person.firstname : student.globalFileNumber }} en
+        {{ history|length ? history[0].careerSchoolYear.career.careerName : 'la carrera' }}</h1>
+
+    <div id="sf_admin_content">
+        <ul class="sf_admin_actions">
+            <li class="sf_admin_action_list"><a href="{{ path('student_show', {id: student.id}) }}">Volver al legajo</a></li>
+            <li class="sf_admin_action_list"><a href="{{ path('student_index') }}">Volver al listado</a></li>
+        </ul>
+
+        {% for entry in history %}
+            <div class="history_school_year">
+                <h2>Año lectivo {{ entry.careerSchoolYear.schoolYear.year }} |
+                    {{ entry.careerSchoolYear.career.careerName }}</h2>
+
+                <div class="info_div"><strong>Career year</strong> <em>{{ entry.year }}</em></div>
+                <div class="info_div"><strong>Status</strong> <em>{{ status_labels[entry.status] ?? '-' }}</em></div>
+                {% set subjects = approved_by_year[entry.careerSchoolYear.schoolYear.year] ?? [] %}
+                <div class="info_div"><strong>Materias aprobadas</strong> <em>{{ subjects|length }}</em></div>
+
+                {% if subjects %}
+                    <table class="table gridtable_bordered history_subjects">
+                        <thead>
+                            <tr>
+                                <th>Materia</th>
+                                <th>Año de la carrera</th>
+                                <th>Calificación</th>
+                                <th>Condición</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for subject in subjects %}
+                            <tr>
+                                <td>{{ subject.name }}</td>
+                                <td class="text-center">{{ subject.year }}</td>
+                                <td class="text-center">{{ subject.mark }}</td>
+                                <td class="text-center">Aprobado</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        {% else %}
+            <strong>The student were not registered to any school year.</strong>
+        {% endfor %}
+
+        <ul class="sf_admin_actions">
+            <li class="sf_admin_action_list"><a href="{{ path('student_show', {id: student.id}) }}">Volver al legajo</a></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

@@ -55,6 +55,7 @@ php bin/console doctrine:migrations:status
 - [x] Infraestructura de flavors: `demo`, `cnba`, `bba` (selección por `FLAVOR`)
 - [x] Certificado analítico del flavor `demo` (ruta, behaviour y plantilla)
 - [x] Login con usuarios sfGuard + layout legacy de `demo`
+- [x] Módulo Alumnos (listado/búsqueda, legajo e historia académica)
 - [ ] Reportes, API y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -95,9 +96,10 @@ elige la clase según `FLAVOR`.
 php bin\console app:seed-analytic-demo
 ```
 
-Eso crea una carrera, un estudiante y tres materias aprobadas de prueba. Después
-abrí `/student/1/analytical`. La plantilla y los CSS (`analytics.css` y
-`print-analytics.css`) vienen de `flavors/demo/web/css/`.
+Eso crea una carrera, un estudiante, tres materias aprobadas y su inscripción
+al año lectivo, de forma idempotente. Después abrí `/student/1/analytical`.
+La plantilla y los CSS (`analytics.css` y `print-analytics.css`) vienen de
+`flavors/demo/web/css/`.
 
 Los flavors `cnba` y `bba` usan hoy el comportamiento por defecto; sus reglas
 específicas siguen pendientes.
@@ -120,3 +122,19 @@ no forma parte del password):
 
 Los grupos/credenciales del legacy todavía no se mapean a permisos finos.
 El menú superior es estático hasta portar `apps/backend/config/menu.yml`.
+
+## Módulo Alumnos
+
+Rutas con el mismo layout legacy:
+
+| Ruta | Contenido |
+|---|---|
+| `/student` | Listado con búsqueda por apellido, nombre, legajo o documento (`?query=`) |
+| `/student/{id}` | Legajo: datos personales, carreras y materias aprobadas |
+| `/student/{id}/history` | Historia académica por año lectivo, con estado y materias |
+
+El listado y la ficha replican los parciales `_student_info.php` y `_careers.php`;
+la historia toma los estados de `lib/reference/StudentCareerSchoolYearStatus.class.php`.
+Las consultas que antes estaban en los `Peer` de Propel pasaron a
+`src/Service/StudentService.php`. Todavía no se portaron las acciones de alta,
+inscripción a carrera/año, baja ni edición.
