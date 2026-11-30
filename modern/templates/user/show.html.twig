@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Detalles del usuario {{ user.username }}{% endblock %}
+
+{% block content %}
+<div id="sf_admin_container">
+    <h1>Detalles del usuario {{ user.username }}</h1>
+
+    <div id="sf_admin_content">
+        <ul class="sf_admin_actions">
+            <li class="sf_admin_action_list"><a href="{{ path('user_index') }}">Volver al listado</a></li>
+        </ul>
+
+        <div class="info_div"><strong>Usuario</strong> <em>{{ user.username }}</em></div>
+        <div class="info_div"><strong>Activo</strong> <em>{{ user.isActive ? 'Sí' : 'No' }}</em></div>
+        <div class="info_div"><strong>Super administrador</strong> <em>{{ user.isSuperAdmin ? 'Sí' : 'No' }}</em></div>
+        <div class="info_div"><strong>Roles</strong> <em>{{ user.roles|join(', ') }}</em></div>
+        <div class="info_div"><strong>Debe cambiar la contraseña</strong> <em>{{ user.mustChangePassword ? 'Sí' : 'No' }}</em></div>
+
+        <p class="text-muted">
+            Los grupos y permisos de sfGuard no se importaron a esta base; el detalle
+            muestra solo los datos del usuario.
+        </p>
+
+        <ul class="sf_admin_actions">
+            <li class="sf_admin_action_list"><a href="{{ path('user_index') }}">Volver al listado</a></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

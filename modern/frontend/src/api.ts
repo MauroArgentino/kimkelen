@@ -10,6 +10,8 @@ import type {
   StudentHistoryEntry,
   SubjectDetail,
   SubjectListResponse,
+  UserDetail,
+  UserListResponse,
 } from './types'
 
 export class ApiError extends Error {
@@ -126,6 +128,24 @@ export function listSubjects(
 
 export function getSubject(id: number, signal?: AbortSignal): Promise<SubjectDetail> {
   return request<SubjectDetail>(`/api/subjects/${id}`, signal)
+}
+
+export function listUsers(
+  params: { query: string },
+  signal?: AbortSignal,
+): Promise<UserListResponse> {
+  const search = new URLSearchParams()
+  if ('' !== params.query) {
+    search.set('query', params.query)
+  }
+
+  const suffix = '' === search.toString() ? '' : `?${search.toString()}`
+
+  return request<UserListResponse>(`/api/users${suffix}`, signal)
+}
+
+export function getUser(id: number, signal?: AbortSignal): Promise<UserDetail> {
+  return request<UserDetail>(`/api/users/${id}`, signal)
 }
 
 export function errorMessage(error: unknown): string {

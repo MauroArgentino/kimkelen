@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Listado de usuarios{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/search.css">
+{% endblock %}
+
+{% block content %}
+<div id="sf_admin_container">
+    <h1>Listado de usuarios</h1>
+
+    <div id="sf_admin_content">
+        <form action="{{ path('user_index') }}" method="get" class="student-search">
+            <label for="query">Buscar por nombre de usuario:</label>
+            <input type="text" id="query" name="query" value="{{ query }}">
+            <input type="submit" value="Search" class="search">
+        </form>
+
+        <table class="table gridtable_bordered">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Activo</th>
+                    <th>Super administrador</th>
+                    <th>Roles</th>
+                    <th>Cambio de contraseña</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td><a href="{{ path('user_show', {id: user.id}) }}">{{ user.username }}</a></td>
+                    <td class="text-center">{{ user.isActive ? 'Sí' : 'No' }}</td>
+                    <td class="text-center">{{ user.isSuperAdmin ? 'Sí' : 'No' }}</td>
+                    <td>{{ user.roles|join(', ') }}</td>
+                    <td class="text-center">{{ user.mustChangePassword ? 'Pendiente' : 'No' }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">No se encontraron usuarios.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="text-muted">
+            El alta, la edición y la asignación de grupos todavía no están portadas.
+        </p>
+    </div>
+</div>
+{% endblock %}

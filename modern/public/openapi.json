@@ -131,6 +131,33 @@
         }
       }
     },
+    "/api/users": {
+      "get": {
+        "summary": "Listado de usuarios (solo administradores)",
+        "tags": ["Usuarios"],
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Busca por nombre de usuario." }
+        ],
+        "responses": {
+          "200": { "description": "Usuarios con sus roles", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserList" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/users/{id}": {
+      "get": {
+        "summary": "Detalle de un usuario (solo administradores)",
+        "tags": ["Usuarios"],
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "responses": {
+          "200": { "description": "Detalle del usuario", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserDetail" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/api/menu": {
       "get": {
         "summary": "Menú visible derivado de apps/backend/config/menu.yml",
@@ -150,10 +177,12 @@
       "StudentId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
       "SchoolYearId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
       "CareerId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
-      "SubjectId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+      "SubjectId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+      "UserId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
     },
     "responses": {
       "Unauthorized": { "description": "Sin sesión", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Forbidden": { "description": "Permisos insuficientes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
       "NotFound": { "description": "Recurso inexistente", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
     },
     "schemas": {
@@ -428,6 +457,24 @@
           "target": { "type": "string", "nullable": true }
         }
       },
+      "UserSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "username": { "type": "string" },
+          "isActive": { "type": "boolean" },
+          "isSuperAdmin": { "type": "boolean" },
+          "mustChangePassword": { "type": "boolean" },
+          "roles": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "UserList": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/UserSummary" } }
+        }
+      },
+      "UserDetail": { "$ref": "#/components/schemas/UserSummary" },
       "MenuResponse": {
         "type": "object",
         "properties": {

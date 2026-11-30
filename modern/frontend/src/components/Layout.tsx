@@ -78,6 +78,11 @@ export function Layout({ children }: LayoutProps) {
           <NavLink className={tabClass} to="/subjects">
             Materias
           </NavLink>
+          {items.some((item) => item.url === '/users') && (
+            <NavLink className={tabClass} to="/users">
+              Usuarios
+            </NavLink>
+          )}
         </div>
       </nav>
 

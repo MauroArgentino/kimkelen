@@ -154,6 +154,21 @@ export interface SubjectListResponse {
   data: SubjectSummary[]
 }
 
+export interface UserSummary {
+  id: number
+  username: string
+  isActive: boolean
+  isSuperAdmin: boolean
+  mustChangePassword: boolean
+  roles: string[]
+}
+
+export type UserDetail = UserSummary
+
+export interface UserListResponse {
+  data: UserSummary[]
+}
+
 export interface StudentHistorySubject {
   name: string
   careerYear: number

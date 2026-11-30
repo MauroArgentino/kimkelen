@@ -22,6 +22,7 @@ final class MenuService
         'schoolyear/index' => '/school-years',
         'career/index' => '/careers',
         'subject/index' => '/subjects',
+        'sfGuardUser/index' => '/users',
     ];
 
     private ?array $items = null;
