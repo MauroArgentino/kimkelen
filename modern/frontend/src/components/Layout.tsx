@@ -75,6 +75,9 @@ export function Layout({ children }: LayoutProps) {
           <NavLink className={tabClass} to="/careers">
             Planes de estudio
           </NavLink>
+          <NavLink className={tabClass} to="/subjects">
+            Materias
+          </NavLink>
         </div>
       </nav>
 

@@ -62,6 +62,7 @@ php bin/console doctrine:migrations:status
 - [x] Menú legacy (`apps/backend/config/menu.yml`) compartido por Twig, API y SPA
 - [x] Módulo Años lectivos (listado, detalle y API) con la misma lógica
 - [x] Módulo Planes de estudio (listado, detalle por año y API)
+- [x] Módulo Materias (listado, detalle con planes y API)
 - [ ] Reportes y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -178,6 +179,22 @@ Las consultas están en `src/Service/CareerService.php` y los DTOs en
 `src/Api/Dto/`. El ítem legacy `career/index` del menú ya apunta a `/careers`;
 `career/new` sigue oculto porque el alta no está portada.
 
+## Módulo Materias
+
+Rutas con el mismo layout legacy:
+
+| Ruta | Contenido |
+|---|---|
+| `/subjects` | Listado de materias con cantidad de planes y cursos |
+| `/subjects/{id}` | Detalle: planes de estudio que incluyen la materia |
+
+El listado replica el generador `subject` (`name`, `fantasy_name`) y agrega los
+totales derivados. El detalle es una vista de lectura nueva que reutiliza
+`career_subject` para mostrar carrera, plan, año y orientación. Las consultas
+están en `src/Service/SubjectService.php` y los DTOs en `src/Api/Dto/`. El ítem
+legacy `subject/index` del menú ya apunta a `/subjects`; `subject/new` sigue
+oculto porque el alta no está portada.
+
 ## API JSON (capa moderna, primer corte)
 
 Es de solo lectura y usa la misma sesión del login (`cookie PHPSESSID`). Sin
@@ -194,14 +211,17 @@ responde `404` con el mismo formato.
 | `GET /api/school-years/{id}` | Detalle del año con carreras y cursos |
 | `GET /api/careers?query=` | `{data}` con planes, totales y orientaciones |
 | `GET /api/careers/{id}` | Detalle del plan con materias agrupadas por año |
+| `GET /api/subjects?query=` | `{data}` con materias y totales de planes/cursos |
+| `GET /api/subjects/{id}` | Detalle de la materia y planes que la incluyen |
 
 Contrato OpenAPI: `/openapi.json`. Visor Swagger UI: `/api-docs` (ambos públicos).
 
 Las respuestas salen de DTOs en `src/Api/Dto/` serializados con
 `symfony/serializer`; las entidades Doctrine nunca se exponen directamente.
 Las consultas están en `src/Api/StudentApiService.php`,
-`src/Service/SchoolYearService.php` y `src/Service/CareerService.php`; la primera
-reutiliza `StudentService` y el behaviour del analítico. Esto es lo que consume la SPA: el HTML legacy y la API
+`src/Service/SchoolYearService.php`, `src/Service/CareerService.php` y
+`src/Service/SubjectService.php`; la primera reutiliza `StudentService` y el
+behaviour del analítico. Esto es lo que consume la SPA: el HTML legacy y la API
 comparten la misma lógica de negocio.
 
 ## Interfaz moderna (SPA)
@@ -222,7 +242,7 @@ los valores de `.env.local` sobre los exportados al proceso.
 
 Después, entrá a `/app`. Las rutas internas son `/app/students`,
 `/app/students/{id}`, `/app/school-years`, `/app/school-years/{id}`,
-`/app/careers` y `/app/careers/{id}`;
+`/app/careers` y `/app/careers/{id}`, `/app/subjects` y `/app/subjects/{id}`;
 `SpaController` devuelve el mismo `index.html` para que los refresh funcionen,
 y los assets hashed se sirven desde `/spa/assets/`.
 
@@ -251,7 +271,8 @@ El mismo resultado se consume en tres lugares:
 - SPA: la cabecera la obtiene al cargar y filtra el link a `/app`.
 
 Además de las entradas legacy visibles (`Inicio`, `Alumnos › Listado de
-alumnos`, `Académica › Años lectivos`, `Académica › Plan de estudios`, Ayuda),
+alumnos`, `Académica › Años lectivos`, `Académica › Plan de estudios`, `Académica ›
+Materias`, Ayuda),
 se agregan Flavors, Analítico demo, API JSON y, si está activo, Interfaz
 moderna.
 
@@ -263,6 +284,7 @@ paginación, búsqueda, legajo, historia, analítico y el spec OpenAPI.
 layout Twig lo usa. `tests/Api/SchoolYearApiTest.php` cubre el contrato de años
 lectivos, su menú y la documentación OpenAPI. `tests/Api/CareerApiTest.php`
 hace lo propio con planes de estudio y el árbol de materias por año.
+`tests/Api/SubjectApiTest.php` cubre materias, sus planes y el menú.
 `tests/Controller/SpaTest.php`
 verifica que la vista legacy siga siendo el default. Corren con PHPUnit 11 sobre
 una base separada (`kimkelen_modern_test`).

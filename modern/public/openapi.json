@@ -106,6 +106,31 @@
         }
       }
     },
+    "/api/subjects": {
+      "get": {
+        "summary": "Listado de materias",
+        "tags": ["Materias"],
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Busca por nombre o nombre de fantasía." }
+        ],
+        "responses": {
+          "200": { "description": "Materias con cantidad de planes y cursos", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SubjectList" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/subjects/{id}": {
+      "get": {
+        "summary": "Materia con los planes que la incluyen",
+        "tags": ["Materias"],
+        "parameters": [{ "$ref": "#/components/parameters/SubjectId" }],
+        "responses": {
+          "200": { "description": "Detalle de la materia", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SubjectDetail" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/api/menu": {
       "get": {
         "summary": "Menú visible derivado de apps/backend/config/menu.yml",
@@ -124,7 +149,8 @@
     "parameters": {
       "StudentId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
       "SchoolYearId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
-      "CareerId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+      "CareerId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+      "SubjectId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
     },
     "responses": {
       "Unauthorized": { "description": "Sin sesión", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
@@ -298,6 +324,43 @@
           "studentsCount": { "type": "integer" },
           "orientations": { "type": "array", "items": { "type": "string" } },
           "years": { "type": "array", "items": { "$ref": "#/components/schemas/StudyPlanYear" } }
+        }
+      },
+      "SubjectSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "fantasyName": { "type": "string" },
+          "plansCount": { "type": "integer" },
+          "coursesCount": { "type": "integer" }
+        }
+      },
+      "SubjectList": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/SubjectSummary" } }
+        }
+      },
+      "SubjectPlanUsage": {
+        "type": "object",
+        "properties": {
+          "careerId": { "type": "integer" },
+          "careerName": { "type": "string" },
+          "planName": { "type": "string" },
+          "year": { "type": "integer" },
+          "orientation": { "type": "string", "nullable": true }
+        }
+      },
+      "SubjectDetail": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "fantasyName": { "type": "string" },
+          "plansCount": { "type": "integer" },
+          "coursesCount": { "type": "integer" },
+          "plans": { "type": "array", "items": { "$ref": "#/components/schemas/SubjectPlanUsage" } }
         }
       },
       "StudentHistorySubject": {

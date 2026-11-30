@@ -125,6 +125,35 @@ export interface CareerListResponse {
   data: CareerPlanSummary[]
 }
 
+export interface SubjectSummary {
+  id: number
+  name: string
+  fantasyName: string
+  plansCount: number
+  coursesCount: number
+}
+
+export interface SubjectPlanUsage {
+  careerId: number
+  careerName: string
+  planName: string
+  year: number
+  orientation: string | null
+}
+
+export interface SubjectDetail {
+  id: number
+  name: string
+  fantasyName: string
+  plansCount: number
+  coursesCount: number
+  plans: SubjectPlanUsage[]
+}
+
+export interface SubjectListResponse {
+  data: SubjectSummary[]
+}
+
 export interface StudentHistorySubject {
   name: string
   careerYear: number

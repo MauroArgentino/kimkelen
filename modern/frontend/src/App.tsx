@@ -6,6 +6,8 @@ import { SchoolYearDetailPage } from './pages/SchoolYearDetailPage'
 import { SchoolYearsPage } from './pages/SchoolYearsPage'
 import { StudentDetailPage } from './pages/StudentDetailPage'
 import { StudentsRoute } from './pages/StudentsPage'
+import { SubjectDetailPage } from './pages/SubjectDetailPage'
+import { SubjectsPage } from './pages/SubjectsPage'
 
 function NotFound() {
   return (
@@ -33,6 +35,8 @@ export default function App() {
           <Route element={<SchoolYearDetailPage />} path="/school-years/:id" />
           <Route element={<CareersPage />} path="/careers" />
           <Route element={<CareerDetailPage />} path="/careers/:id" />
+          <Route element={<SubjectsPage />} path="/subjects" />
+          <Route element={<SubjectDetailPage />} path="/subjects/:id" />
           <Route element={<NotFound />} path="*" />
         </Routes>
       </Layout>

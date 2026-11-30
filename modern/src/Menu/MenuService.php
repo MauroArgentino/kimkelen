@@ -21,6 +21,7 @@ final class MenuService
         'student/index' => '/student',
         'schoolyear/index' => '/school-years',
         'career/index' => '/careers',
+        'subject/index' => '/subjects',
     ];
 
     private ?array $items = null;
