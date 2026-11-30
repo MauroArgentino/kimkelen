@@ -59,6 +59,28 @@
         }
       }
     },
+    "/api/school-years": {
+      "get": {
+        "summary": "Listado de años lectivos",
+        "tags": ["Años lectivos"],
+        "responses": {
+          "200": { "description": "Años lectivos con totales de carreras, cursos y alumnos", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SchoolYearList" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/school-years/{id}": {
+      "get": {
+        "summary": "Detalle de un año lectivo con carreras y cursos",
+        "tags": ["Años lectivos"],
+        "parameters": [{ "$ref": "#/components/parameters/SchoolYearId" }],
+        "responses": {
+          "200": { "description": "Detalle del año lectivo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SchoolYearDetail" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/api/menu": {
       "get": {
         "summary": "Menú visible derivado de apps/backend/config/menu.yml",
@@ -75,11 +97,12 @@
       "cookieAuth": { "type": "apiKey", "in": "cookie", "name": "PHPSESSID", "description": "Sesión iniciada en /login." }
     },
     "parameters": {
-      "StudentId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+      "StudentId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+      "SchoolYearId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
     },
     "responses": {
       "Unauthorized": { "description": "Sin sesión", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "NotFound": { "description": "Estudiante inexistente", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+      "NotFound": { "description": "Recurso inexistente", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
     },
     "schemas": {
       "Error": {
@@ -142,6 +165,59 @@
           "limit": { "type": "integer" },
           "total": { "type": "integer" },
           "pages": { "type": "integer" }
+        }
+      },
+      "SchoolYearSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "year": { "type": "integer", "nullable": true },
+          "isActive": { "type": "boolean" },
+          "isClosed": { "type": "boolean" },
+          "careersCount": { "type": "integer" },
+          "coursesCount": { "type": "integer" },
+          "studentsCount": { "type": "integer" }
+        }
+      },
+      "CareerSchoolYearSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "careerId": { "type": "integer" },
+          "careerName": { "type": "string" },
+          "planName": { "type": "string" },
+          "isProcessed": { "type": "boolean" }
+        }
+      },
+      "CourseSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "divisionName": { "type": "string", "nullable": true },
+          "divisionYear": { "type": "integer", "nullable": true },
+          "quota": { "type": "integer", "nullable": true },
+          "isClosed": { "type": "boolean" }
+        }
+      },
+      "SchoolYearList": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/SchoolYearSummary" } }
+        }
+      },
+      "SchoolYearDetail": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "year": { "type": "integer", "nullable": true },
+          "isActive": { "type": "boolean" },
+          "isClosed": { "type": "boolean" },
+          "careersCount": { "type": "integer" },
+          "coursesCount": { "type": "integer" },
+          "studentsCount": { "type": "integer" },
+          "careers": { "type": "array", "items": { "$ref": "#/components/schemas/CareerSchoolYearSummary" } },
+          "courses": { "type": "array", "items": { "$ref": "#/components/schemas/CourseSummary" } }
         }
       },
       "StudentHistorySubject": {

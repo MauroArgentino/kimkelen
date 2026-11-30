@@ -45,6 +45,42 @@ export interface PaginatedStudents {
   pages: number
 }
 
+export interface SchoolYearSummary {
+  id: number
+  year: number | null
+  isActive: boolean
+  isClosed: boolean
+  careersCount: number
+  coursesCount: number
+  studentsCount: number
+}
+
+export interface CareerSchoolYearSummary {
+  id: number
+  careerId: number
+  careerName: string
+  planName: string
+  isProcessed: boolean
+}
+
+export interface CourseSummary {
+  id: number
+  name: string
+  divisionName: string | null
+  divisionYear: number | null
+  quota: number | null
+  isClosed: boolean
+}
+
+export interface SchoolYearDetail extends SchoolYearSummary {
+  careers: CareerSchoolYearSummary[]
+  courses: CourseSummary[]
+}
+
+export interface SchoolYearListResponse {
+  data: SchoolYearSummary[]
+}
+
 export interface StudentHistorySubject {
   name: string
   careerYear: number

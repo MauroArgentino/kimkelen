@@ -60,6 +60,7 @@ php bin/console doctrine:migrations:status
 - [x] Tests funcionales del contrato de la API
 - [x] SPA React sobre la API (flag `SPA_ENABLED`, legacy sigue siendo default)
 - [x] Menú legacy (`apps/backend/config/menu.yml`) compartido por Twig, API y SPA
+- [x] Módulo Años lectivos (listado, detalle y API) con la misma lógica
 - [ ] Reportes y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -125,7 +126,7 @@ no forma parte del password):
 | `profesor` | `pr0f3s0r` | `ROLE_USER` |
 
 Los grupos/credenciales del legacy todavía no se mapean a permisos finos.
-El menú superior es estático hasta portar `apps/backend/config/menu.yml`.
+El menú superior se deriva de `apps/backend/config/menu.yml` (ver más abajo).
 
 ## Módulo Alumnos
 
@@ -143,6 +144,22 @@ Las consultas que antes estaban en los `Peer` de Propel pasaron a
 `src/Service/StudentService.php`. Todavía no se portaron las acciones de alta,
 inscripción a carrera/año, baja ni edición.
 
+## Módulo Años lectivos
+
+Rutas con el mismo layout legacy:
+
+| Ruta | Contenido |
+|---|---|
+| `/school-years` | Listado de años lectivos con vigencia, cierre y totales |
+| `/school-years/{id}` | Detalle: carreras del año y cursos con división y cupo |
+
+El listado replica el generador `schoolyear` (`year`, `is_active`,
+`is_closed`). El detalle agrega las carreras del año (`career_school_year`) y
+los cursos (`course`) sin implementar todavía el alta ni el cambio de vigencia.
+Las consultas están en `src/Service/SchoolYearService.php` y los DTOs en
+`src/Api/Dto/`. El ítem legacy `schoolyear/index` del menú ya apunta a
+`/school-years`; `schoolyear/new` sigue oculto porque la edición no está portada.
+
 ## API JSON (capa moderna, primer corte)
 
 Es de solo lectura y usa la misma sesión del login (`cookie PHPSESSID`). Sin
@@ -155,14 +172,17 @@ responde `404` con el mismo formato.
 | `GET /api/students/{id}` | Legajo, carreras y cantidad de materias aprobadas |
 | `GET /api/students/{id}/history` | Array de años lectivos con estado y materias |
 | `GET /api/students/{id}/analytical` | Analítico calculado por el flavour activo |
+| `GET /api/school-years` | `{data}` con años lectivos y sus totales |
+| `GET /api/school-years/{id}` | Detalle del año con carreras y cursos |
 
 Contrato OpenAPI: `/openapi.json`. Visor Swagger UI: `/api-docs` (ambos públicos).
 
 Las respuestas salen de DTOs en `src/Api/Dto/` serializados con
 `symfony/serializer`; las entidades Doctrine nunca se exponen directamente.
-Las consultas están en `src/Api/StudentApiService.php`, que reutiliza
-`StudentService` y el behaviour del analítico. Esto es lo que va a consumir la
-SPA: el HTML legacy y la API comparten la misma lógica de negocio.
+Las consultas están en `src/Api/StudentApiService.php` y
+`src/Service/SchoolYearService.php`; la primera reutiliza `StudentService` y el
+behaviour del analítico. Esto es lo que consume la SPA: el HTML legacy y la API
+comparten la misma lógica de negocio.
 
 ## Interfaz moderna (SPA)
 
@@ -180,9 +200,10 @@ SPA_ENABLED=1
 Ponelo en el archivo, no solo como variable de shell: Symfony Dotenv prioriza
 los valores de `.env.local` sobre los exportados al proceso.
 
-Después, entrá a `/app`. Las rutas internas son `/app/students` y
-`/app/students/{id}`; `SpaController` devuelve el mismo `index.html` para que los
-refresh funcionen, y los assets hashed se sirven desde `/spa/assets/`.
+Después, entrá a `/app`. Las rutas internas son `/app/students`,
+`/app/students/{id}`, `/app/school-years` y `/app/school-years/{id}`;
+`SpaController` devuelve el mismo `index.html` para que los refresh funcionen,
+y los assets hashed se sirven desde `/spa/assets/`.
 
 Para regenerar el build que se publica (ya incluido en `public/spa/`):
 
@@ -209,17 +230,18 @@ El mismo resultado se consume en tres lugares:
 - SPA: la cabecera la obtiene al cargar y filtra el link a `/app`.
 
 Además de las entradas legacy visibles (`Inicio`, `Alumnos › Listado de
-alumnos`, Ayuda), se agregan Flavors, Analítico demo, API JSON y, si está
-activo, Interfaz moderna.
+alumnos`, `Académica › Años lectivos`, Ayuda), se agregan Flavors, Analítico
+demo, API JSON y, si está activo, Interfaz moderna.
 
 ## Tests
 
 Los tests funcionales viven en `tests/Api/StudentApiTest.php` y cubren 401/404,
 paginación, búsqueda, legajo, historia, analítico y el spec OpenAPI.
 `tests/Api/MenuApiTest.php` verifica el menú derivado del YAML legacy y que el
-layout Twig lo usa. `tests/Controller/SpaTest.php` verifica que la vista legacy
-siga siendo el default. Corren con PHPUnit 11 sobre una base separada
-(`kimkelen_modern_test`).
+layout Twig lo usa. `tests/Api/SchoolYearApiTest.php` cubre el contrato de años
+lectivos, su menú y la documentación OpenAPI. `tests/Controller/SpaTest.php`
+verifica que la vista legacy siga siendo el default. Corren con PHPUnit 11 sobre
+una base separada (`kimkelen_modern_test`).
 
 Preparación inicial (una vez):
 
@@ -241,5 +263,5 @@ php bin\phpunit --testdox
 > `config/packages/doctrine.yaml` agrega `_test` al nombre de la BD cuando
 > `APP_ENV=test`, así que los tests nunca escriben sobre `kimkelen_modern`.
 
-Próximo paso de esta capa: ampliar la SPA a los otros módulos portados y
-reemplazar el menú estático por `apps/backend/config/menu.yml`.
+Próximo paso de esta capa: seguir con los módulos académicos (planes de estudio,
+cursos y divisiones) reutilizando la misma API y las pantallas de la SPA.

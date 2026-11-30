@@ -19,6 +19,7 @@ final class MenuService
     private const URL_MAP = [
         'mainBackend/index' => '/',
         'student/index' => '/student',
+        'schoolyear/index' => '/school-years',
     ];
 
     private ?array $items = null;

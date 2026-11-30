@@ -2,6 +2,8 @@ import type {
   AnalyticalResponse,
   MenuResponse,
   PaginatedStudents,
+  SchoolYearDetail,
+  SchoolYearListResponse,
   StudentDetail,
   StudentHistoryEntry,
 } from './types'
@@ -76,6 +78,14 @@ export function getStudentAnalytical(
   signal?: AbortSignal,
 ): Promise<AnalyticalResponse> {
   return request<AnalyticalResponse>(`/api/students/${id}/analytical`, signal)
+}
+
+export function listSchoolYears(signal?: AbortSignal): Promise<SchoolYearListResponse> {
+  return request<SchoolYearListResponse>('/api/school-years', signal)
+}
+
+export function getSchoolYear(id: number, signal?: AbortSignal): Promise<SchoolYearDetail> {
+  return request<SchoolYearDetail>(`/api/school-years/${id}`, signal)
 }
 
 export function errorMessage(error: unknown): string {

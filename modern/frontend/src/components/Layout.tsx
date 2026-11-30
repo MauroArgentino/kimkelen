@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { errorMessage, getMenu } from '../api'
 import type { MenuItem } from '../types'
 
 interface LayoutProps {
   children: ReactNode
 }
+
+const tabClass = ({ isActive }: { isActive: boolean }): string =>
+  isActive ? 'border-emerald-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'
 
 export function Layout({ children }: LayoutProps) {
   const [items, setItems] = useState<MenuItem[]>([])
@@ -57,6 +60,20 @@ export function Layout({ children }: LayoutProps) {
           </nav>
         </div>
       </header>
+
+      <nav
+        aria-label="Secciones modernas"
+        className="border-b border-slate-200 bg-white"
+      >
+        <div className="mx-auto flex max-w-6xl gap-6 px-4 text-sm">
+          <NavLink className={tabClass} to="/students">
+            Alumnos
+          </NavLink>
+          <NavLink className={tabClass} to="/school-years">
+            Años lectivos
+          </NavLink>
+        </div>
+      </nav>
 
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
 

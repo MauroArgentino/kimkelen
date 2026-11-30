@@ -1,5 +1,7 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { SchoolYearDetailPage } from './pages/SchoolYearDetailPage'
+import { SchoolYearsPage } from './pages/SchoolYearsPage'
 import { StudentDetailPage } from './pages/StudentDetailPage'
 import { StudentsRoute } from './pages/StudentsPage'
 
@@ -25,6 +27,8 @@ export default function App() {
           <Route element={<Navigate replace to="/students" />} path="/" />
           <Route element={<StudentsRoute />} path="/students" />
           <Route element={<StudentDetailPage />} path="/students/:id" />
+          <Route element={<SchoolYearsPage />} path="/school-years" />
+          <Route element={<SchoolYearDetailPage />} path="/school-years/:id" />
           <Route element={<NotFound />} path="*" />
         </Routes>
       </Layout>
