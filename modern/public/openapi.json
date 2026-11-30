@@ -81,6 +81,31 @@
         }
       }
     },
+    "/api/careers": {
+      "get": {
+        "summary": "Listado de planes de estudio",
+        "tags": ["Planes de estudio"],
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Busca por nombre de carrera o de plan." }
+        ],
+        "responses": {
+          "200": { "description": "Planes con totales y orientaciones", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CareerList" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/careers/{id}": {
+      "get": {
+        "summary": "Plan de estudios con materias por año",
+        "tags": ["Planes de estudio"],
+        "parameters": [{ "$ref": "#/components/parameters/CareerId" }],
+        "responses": {
+          "200": { "description": "Detalle del plan de estudios", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CareerDetail" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/api/menu": {
       "get": {
         "summary": "Menú visible derivado de apps/backend/config/menu.yml",
@@ -98,7 +123,8 @@
     },
     "parameters": {
       "StudentId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
-      "SchoolYearId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+      "SchoolYearId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+      "CareerId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
     },
     "responses": {
       "Unauthorized": { "description": "Sin sesión", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
@@ -218,6 +244,60 @@
           "studentsCount": { "type": "integer" },
           "careers": { "type": "array", "items": { "$ref": "#/components/schemas/CareerSchoolYearSummary" } },
           "courses": { "type": "array", "items": { "$ref": "#/components/schemas/CourseSummary" } }
+        }
+      },
+      "CareerPlanSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "careerName": { "type": "string" },
+          "planName": { "type": "string" },
+          "quantityYears": { "type": "integer" },
+          "subjectsCount": { "type": "integer" },
+          "studentsCount": { "type": "integer" },
+          "orientations": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "CareerList": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/CareerPlanSummary" } }
+        }
+      },
+      "CareerSubjectSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "fantasyName": { "type": "string" },
+          "year": { "type": "integer" },
+          "isOption": { "type": "boolean" },
+          "orientation": { "type": "string", "nullable": true },
+          "subOrientation": { "type": "string", "nullable": true },
+          "hasCorrelativePreviousYear": { "type": "boolean" },
+          "correlatives": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "StudyPlanYear": {
+        "type": "object",
+        "properties": {
+          "year": { "type": "integer" },
+          "subjects": { "type": "array", "items": { "$ref": "#/components/schemas/CareerSubjectSummary" } }
+        }
+      },
+      "CareerDetail": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "careerName": { "type": "string" },
+          "planName": { "type": "string" },
+          "quantityYears": { "type": "integer" },
+          "resolutionNumber": { "type": "string", "nullable": true },
+          "araucanoCode": { "type": "integer", "nullable": true },
+          "subjectsCount": { "type": "integer" },
+          "studentsCount": { "type": "integer" },
+          "orientations": { "type": "array", "items": { "type": "string" } },
+          "years": { "type": "array", "items": { "$ref": "#/components/schemas/StudyPlanYear" } }
         }
       },
       "StudentHistorySubject": {

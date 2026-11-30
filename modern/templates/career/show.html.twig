@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Plan de estudio de {{ career.careerName }} ({{ career.planName }}){% endblock %}
+
+{% block content %}
+<div id="sf_admin_container">
+    <h1>Plan de estudio de {{ career.careerName }} ({{ career.planName }})</h1>
+
+    <div id="sf_admin_content">
+        <ul class="sf_admin_actions">
+            <li class="sf_admin_action_list"><a href="{{ path('career_index') }}">Volver al listado</a></li>
+        </ul>
+
+        <div class="info_div"><strong>Cantidad de años</strong> <em>{{ career.quantityYears }}</em></div>
+        <div class="info_div"><strong>Materias</strong> <em>{{ career.subjectsCount }}</em></div>
+        <div class="info_div"><strong>Alumnos inscriptos</strong> <em>{{ career.studentsCount }}</em></div>
+        <div class="info_div"><strong>Orientaciones</strong> <em>{{ career.orientations|join(', ') ?: '-' }}</em></div>
+        {% if career.resolutionNumber %}
+            <div class="info_div"><strong>Resolución</strong> <em>{{ career.resolutionNumber }}</em></div>
+        {% endif %}
+        {% if career.araucanoCode %}
+            <div class="info_div"><strong>Código araucano</strong> <em>{{ career.araucanoCode }}</em></div>
+        {% endif %}
+
+        <table class="table gridtable_bordered study_plan">
+            <thead>
+                <tr>
+                    <th style="width:10%;">Año</th>
+                    <th style="width:30%;">Materia</th>
+                    <th style="width:20%;">Orientación</th>
+                    <th style="width:20%;">Correlativas</th>
+                    <th style="width:20%;">Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for plan_year in career.years %}
+                {% for subject in plan_year.subjects %}
+                    <tr>
+                        <td class="text-center">{{ plan_year.year }}</td>
+                        <td>
+                            {{ subject.name }}
+                            {% if subject.isOption %}<em>(opción)</em>{% endif %}
+                        </td>
+                        <td>
+                            {{ subject.orientation ?? '-' }}
+                            {% if subject.subOrientation %} / {{ subject.subOrientation }}{% endif %}
+                        </td>
+                        <td>{{ subject.correlatives|join(', ') ?: '-' }}</td>
+                        <td>
+                            {% if subject.hasCorrelativePreviousYear and plan_year.year > 1 %}Requiere año anterior{% else %}-{% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td class="text-center">{{ plan_year.year }}</td>
+                        <td colspan="4" class="text-center">Sin materias cargadas para este año.</td>
+                    </tr>
+                {% endfor %}
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <ul class="sf_admin_actions">
+            <li class="sf_admin_action_list"><a href="{{ path('career_index') }}">Volver al listado</a></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

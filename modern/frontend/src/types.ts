@@ -81,6 +81,50 @@ export interface SchoolYearListResponse {
   data: SchoolYearSummary[]
 }
 
+export interface CareerPlanSummary {
+  id: number
+  careerName: string
+  planName: string
+  quantityYears: number
+  subjectsCount: number
+  studentsCount: number
+  orientations: string[]
+}
+
+export interface CareerSubjectSummary {
+  id: number
+  name: string
+  fantasyName: string
+  year: number
+  isOption: boolean
+  orientation: string | null
+  subOrientation: string | null
+  hasCorrelativePreviousYear: boolean
+  correlatives: string[]
+}
+
+export interface StudyPlanYear {
+  year: number
+  subjects: CareerSubjectSummary[]
+}
+
+export interface CareerDetail {
+  id: number
+  careerName: string
+  planName: string
+  quantityYears: number
+  resolutionNumber: string | null
+  araucanoCode: number | null
+  subjectsCount: number
+  studentsCount: number
+  orientations: string[]
+  years: StudyPlanYear[]
+}
+
+export interface CareerListResponse {
+  data: CareerPlanSummary[]
+}
+
 export interface StudentHistorySubject {
   name: string
   careerYear: number

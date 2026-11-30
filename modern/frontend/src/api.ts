@@ -1,5 +1,7 @@
 import type {
   AnalyticalResponse,
+  CareerDetail,
+  CareerListResponse,
   MenuResponse,
   PaginatedStudents,
   SchoolYearDetail,
@@ -86,6 +88,24 @@ export function listSchoolYears(signal?: AbortSignal): Promise<SchoolYearListRes
 
 export function getSchoolYear(id: number, signal?: AbortSignal): Promise<SchoolYearDetail> {
   return request<SchoolYearDetail>(`/api/school-years/${id}`, signal)
+}
+
+export function listCareers(
+  params: { query: string },
+  signal?: AbortSignal,
+): Promise<CareerListResponse> {
+  const search = new URLSearchParams()
+  if ('' !== params.query) {
+    search.set('query', params.query)
+  }
+
+  const suffix = '' === search.toString() ? '' : `?${search.toString()}`
+
+  return request<CareerListResponse>(`/api/careers${suffix}`, signal)
+}
+
+export function getCareer(id: number, signal?: AbortSignal): Promise<CareerDetail> {
+  return request<CareerDetail>(`/api/careers/${id}`, signal)
 }
 
 export function errorMessage(error: unknown): string {

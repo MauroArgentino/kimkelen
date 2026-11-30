@@ -20,6 +20,7 @@ final class MenuService
         'mainBackend/index' => '/',
         'student/index' => '/student',
         'schoolyear/index' => '/school-years',
+        'career/index' => '/careers',
     ];
 
     private ?array $items = null;
