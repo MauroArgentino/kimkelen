@@ -1,0 +1,55 @@
+# Kimkëlen modernizado (Symfony 7.4 LTS)
+
+Fork no oficial de [Kimkëlen](https://github.com/Desarrollo-CeSPI/kimkelen), desarrollado por CeSPI - UNLP.
+Licencia GPL-2.0-or-later. Conserva los créditos y avisos de copyright del proyecto original.
+
+Este directorio es la nueva aplicación. El código legacy de Symfony 1.2 se mantiene en el
+raíz del repositorio solo como referencia y **no se ejecuta**.
+
+## Requisitos (XAMPP, sin Docker)
+
+- PHP >= 8.2 (verificado con PHP 8.2.12)
+- Extensiones: `pdo_mysql`, `mbstring`, `xml`, `curl`, `intl`, `zip`, `gd`, `fileinfo`, `opcache`
+- MariaDB / MySQL de XAMPP (verificado con MariaDB 10.11.13)
+- Composer 2.x
+
+## Puesta en marcha
+
+```powershell
+cd modern
+composer install
+```
+
+Crear la base de datos `kimkelen_modern` en phpMyAdmin. La cadena de conexión está en `.env`:
+
+```
+DATABASE_URL="mysql://root:@127.0.0.1:3306/kimkelen_modern?serverVersion=10.11.13-MariaDB&charset=utf8mb4"
+```
+
+Si tu MySQL tiene otra password, sobrescribí `DATABASE_URL` en `.env.local` (ese archivo no se versiona).
+
+Servir con el servidor built-in de PHP:
+
+```powershell
+php -S 127.0.0.1:8000 -t public
+```
+
+O configurar un VirtualHost de Apache apuntando a `modern/public`.
+
+Comandos útiles:
+
+```powershell
+php bin/console about
+php bin/console debug:router
+php bin/console doctrine:migrations:status
+```
+
+## Estado de la migración
+
+- [x] Symfony 7.4 LTS + Composer
+- [x] Doctrine ORM 3 / Migrations sobre MariaDB
+- [x] Twig, Form, Validator y Security
+- [ ] Entidades generadas desde `../config/schema.yml`
+- [ ] Importación de datos de catálogo desde `../data/fixtures`
+- [ ] Migración de flavors: `demo`, `cnba`, `bba`
+- [ ] Reportes, API y UI módulo por módulo
