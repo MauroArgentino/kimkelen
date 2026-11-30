@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Flavor {{ flavor.label }}</title>
+</head>
+<body>
+    <h1>{{ flavor.title }} — flavor {{ flavor.label }}</h1>
+
+    <p>{{ flavor.description }}</p>
+
+    <dl>
+        <dt>Identificador</dt><dd><code>{{ name }}</code></dd>
+        <dt>Ruta legacy</dt><dd><code>../{{ flavor.legacy_path }}</code></dd>
+        <dt>Estado</dt><dd>{{ is_current ? 'activo' : 'disponible' }}</dd>
+    </dl>
+
+    <p><a href="{{ path('flavors') }}">Ver todos los flavors</a></p>
+</body>
+</html>

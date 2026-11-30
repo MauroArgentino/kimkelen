@@ -52,7 +52,10 @@ php bin/console doctrine:migrations:status
 - [x] Entidades generadas desde los 7 archivos `../config/*-schema.yml` (103 entidades, 154 relaciones)
 - [x] Migración inicial con 103 tablas (`migrations/Version20261130000000.php`)
 - [x] Importación de datos de catálogo desde `../data/fixtures` (84.666 registros)
-- [ ] Migración de flavors: `demo`, `cnba`, `bba`
+- [x] Infraestructura de flavors: `demo`, `cnba`, `bba` (selección por `FLAVOR`; reglas de negocio pendientes)
+- [ ] Reportes, API y UI módulo por módulo
+
+Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
 Para recargar los catálogos:
 
@@ -61,6 +64,19 @@ php bin\console app:load-fixtures --force --no-debug
 ```
 
 El comando resuelve las referencias simbólicas de Propel (`country_id: Country_1`, etc.) a IDs reales. Omite las tablas de grupos/permisos de sfGuard y sus passwords; la autenticación se migrará con Symfony Security.
-- [ ] Reportes, API y UI módulo por módulo
 
-Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
+## Flavors
+
+Un *flavor* es una personalización de Kimkëlen para una institución: plantillas,
+traducciones, reglas de negocio y estilos propios. El legacy usaba la variable
+`FLAVOR` (default `demo`) y el archivo `config/nc_flavor.yml`. Acá se conserva
+la misma variable y se registran los tres flavors iniciales.
+
+```powershell
+php bin\console app:flavor            # muestra el activo y los disponibles
+php bin\console app:flavor bba        # guarda FLAVOR=bba en .env.local
+```
+
+También están las rutas `/flavors` y `/flavors/{name}`. El cambio de flavor se
+aplica al reiniciar el servidor. El port de las clases `behavior` y las
+plantillas específicas de cada flavor es un trabajo posterior.

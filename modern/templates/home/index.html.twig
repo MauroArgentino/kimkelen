@@ -10,6 +10,8 @@
     <ul>
         <li>PHP: {{ php_version }}</li>
         <li>Entorno: {{ app_environment }}</li>
+        <li>Flavor activo: <a href="{{ path('flavor_show', {name: flavor_name}) }}">{{ flavor.label }}</a> — {{ flavor.description }}</li>
     </ul>
+    <p><a href="{{ path('flavors') }}">Ver los 3 flavors disponibles</a></p>
 </body>
 </html>

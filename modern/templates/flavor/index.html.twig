@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Flavors de Kimkëlen</title>
+</head>
+<body>
+    <h1>Flavors disponibles</h1>
+    <p>Un <strong>flavor</strong> es una personalización de Kimkëlen para una institución:
+       plantillas, traducciones, reglas de negocio y estilos propios.</p>
+
+    <ul>
+    {% for name, flavor in flavors %}
+        <li>
+            <a href="{{ path('flavor_show', {name: name}) }}">{{ flavor.label }}</a>
+            {% if name == current %}<em>(activo)</em>{% endif %}
+            — {{ flavor.description }}
+        </li>
+    {% endfor %}
+    </ul>
+
+    <p><a href="{{ path('home') }}">Volver al inicio</a></p>
+</body>
+</html>
