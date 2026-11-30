@@ -59,6 +59,7 @@ php bin/console doctrine:migrations:status
 - [x] API JSON de Alumnos con paginación, DTOs y contrato OpenAPI
 - [x] Tests funcionales del contrato de la API
 - [x] SPA React sobre la API (flag `SPA_ENABLED`, legacy sigue siendo default)
+- [x] Menú legacy (`apps/backend/config/menu.yml`) compartido por Twig, API y SPA
 - [ ] Reportes y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -194,12 +195,31 @@ npm run build
 Si la SPA está activa, el menú legacy muestra un link a “Interfaz moderna”. Si
 está desactivada, `/app` redirige a `/student`.
 
+## Menú compartido
+
+La fuente del menú es `../apps/backend/config/menu.yml`, sin duplicarlo.
+`src/Menu/MenuService.php` lo normaliza (el legacy usa `@rutas` sin comillas y
+una expresión PHP para el helpdesk), descarta los módulos todavía no portados y
+mapea las credenciales sfGuard a `ROLE_USER`/`ROLE_ADMIN`.
+
+El mismo resultado se consume en tres lugares:
+
+- layout legacy: función Twig `menu_items()` en `templates/base.html.twig`;
+- API: `GET /api/menu` (autenticada, documentada en `/openapi.json`);
+- SPA: la cabecera la obtiene al cargar y filtra el link a `/app`.
+
+Además de las entradas legacy visibles (`Inicio`, `Alumnos › Listado de
+alumnos`, Ayuda), se agregan Flavors, Analítico demo, API JSON y, si está
+activo, Interfaz moderna.
+
 ## Tests
 
 Los tests funcionales viven en `tests/Api/StudentApiTest.php` y cubren 401/404,
 paginación, búsqueda, legajo, historia, analítico y el spec OpenAPI.
-`tests/Controller/SpaTest.php` verifica que la vista legacy siga siendo el
-default. Corren con PHPUnit 11 sobre una base separada (`kimkelen_modern_test`).
+`tests/Api/MenuApiTest.php` verifica el menú derivado del YAML legacy y que el
+layout Twig lo usa. `tests/Controller/SpaTest.php` verifica que la vista legacy
+siga siendo el default. Corren con PHPUnit 11 sobre una base separada
+(`kimkelen_modern_test`).
 
 Preparación inicial (una vez):
 

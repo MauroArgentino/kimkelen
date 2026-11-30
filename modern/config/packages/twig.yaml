@@ -1,7 +1,5 @@
 twig:
     file_name_pattern: '*.twig'
-    globals:
-        spa_enabled: '%env(bool:SPA_ENABLED)%'
 
 when@test:
     twig:

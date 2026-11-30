@@ -1,5 +1,6 @@
 import type {
   AnalyticalResponse,
+  MenuResponse,
   PaginatedStudents,
   StudentDetail,
   StudentHistoryEntry,
@@ -40,6 +41,10 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   }
 
   return payload as T
+}
+
+export function getMenu(signal?: AbortSignal): Promise<MenuResponse> {
+  return request<MenuResponse>('/api/menu', signal)
 }
 
 export function listStudents(

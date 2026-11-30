@@ -1,11 +1,31 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { errorMessage, getMenu } from '../api'
+import type { MenuItem } from '../types'
 
 interface LayoutProps {
   children: ReactNode
 }
 
 export function Layout({ children }: LayoutProps) {
+  const [items, setItems] = useState<MenuItem[]>([])
+  const [menuError, setMenuError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    getMenu(controller.signal)
+      .then((response) => setItems(response.items.filter((item) => item.url !== '/app')))
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted) {
+          setMenuError(errorMessage(reason))
+        }
+      })
+
+    return () => controller.abort()
+  }, [])
+
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="bg-slate-900 text-white">
@@ -16,16 +36,24 @@ export function Layout({ children }: LayoutProps) {
               SPA
             </span>
           </Link>
-          <nav className="flex flex-wrap items-center gap-4 text-sm">
-            <Link className="text-slate-200 hover:text-white" to="/students">
-              Alumnos
-            </Link>
-            <a className="text-slate-200 hover:text-white" href="/student">
-              Vista legacy
-            </a>
-            <a className="text-slate-200 hover:text-white" href="/api-docs">
-              API
-            </a>
+
+          <nav aria-label="Menú principal" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            {items.map((item) => (
+              <a
+                className="text-slate-200 hover:text-white"
+                href={item.url}
+                key={`${item.section}-${item.title}`}
+                rel={item.target ? 'noopener' : undefined}
+                target={item.target ?? undefined}
+                title={item.section ?? undefined}
+              >
+                {item.section && (
+                  <span className="hidden text-slate-400 lg:inline">{item.section} · </span>
+                )}
+                {item.title}
+              </a>
+            ))}
+            {menuError && <span className="text-xs text-amber-300">Menú no disponible</span>}
           </nav>
         </div>
       </header>

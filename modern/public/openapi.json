@@ -58,6 +58,16 @@
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
+    },
+    "/api/menu": {
+      "get": {
+        "summary": "Menú visible derivado de apps/backend/config/menu.yml",
+        "tags": ["Menú"],
+        "responses": {
+          "200": { "description": "Entradas visibles del menú", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MenuResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
     }
   },
   "components": {
@@ -188,6 +198,21 @@
               "totalAverage": { "type": "number", "nullable": true }
             }
           }
+        }
+      },
+      "MenuItem": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "section": { "type": "string", "nullable": true },
+          "target": { "type": "string", "nullable": true }
+        }
+      },
+      "MenuResponse": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/MenuItem" } }
         }
       }
     }

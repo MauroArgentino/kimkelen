@@ -55,14 +55,11 @@
             <div class="content">
                 {% if app.user %}
                     <div id="jscookmenu">
-                        <a class="buton" href="{{ path('home') }}">Inicio</a>
-                        <a class="buton" href="{{ path('flavors') }}">Flavors</a>
-                        <a class="buton" href="{{ path('student_analytical', {id: 1}) }}">Analíticos</a>
-                        <a class="buton" href="{{ path('student_index') }}">Alumnos</a>
-                        {% if spa_enabled %}
-                            <a class="buton" href="/app">Interfaz moderna</a>
-                        {% endif %}
-                        <span class="buton">Administración</span>
+                        {% for item in menu_items() %}
+                            <a class="buton" href="{{ item.url }}" title="{{ item.section ?? 'Kimkëlen' }}"{% if item.target %} target="{{ item.target }}" rel="noopener"{% endif %}>
+                                {% if item.section %}<small>{{ item.section }} · </small>{% endif %}{{ item.title }}
+                            </a>
+                        {% endfor %}
                     </div>
                 {% endif %}
                 <div class="search-content">

@@ -1,3 +1,14 @@
+export interface MenuItem {
+  title: string
+  url: string
+  section: string | null
+  target: string | null
+}
+
+export interface MenuResponse {
+  items: MenuItem[]
+}
+
 export interface CareerSummary {
   id: number
   name: string | null

@@ -116,6 +116,7 @@ final class StudentApiTest extends WebTestCase
         self::assertArrayHasKey('/api/students', $spec['paths']);
         self::assertArrayHasKey('/api/students/{id}/history', $spec['paths']);
         self::assertArrayHasKey('/api/students/{id}/analytical', $spec['paths']);
+        self::assertArrayHasKey('/api/menu', $spec['paths']);
     }
 
     private function authenticatedClient(): KernelBrowser
