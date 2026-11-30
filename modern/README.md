@@ -57,6 +57,7 @@ php bin/console doctrine:migrations:status
 - [x] Login con usuarios sfGuard + layout legacy de `demo`
 - [x] Módulo Alumnos (listado/búsqueda, legajo e historia académica)
 - [x] API JSON de Alumnos con paginación, DTOs y contrato OpenAPI
+- [x] Tests funcionales del contrato de la API
 - [ ] Reportes y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -161,5 +162,30 @@ Las consultas están en `src/Api/StudentApiService.php`, que reutiliza
 `StudentService` y el behaviour del analítico. Esto es lo que va a consumir la
 futura SPA: el HTML legacy y la API comparten la misma lógica de negocio.
 
-Próximo paso de esta capa: tests funcionales/automatizados del contrato y,
-después, la UI moderna sobre estos endpoints.
+## Tests
+
+Los tests funcionales viven en `tests/Api/StudentApiTest.php` y cubren 401/404,
+paginación, búsqueda, legajo, historia, analítico y el spec OpenAPI. Corren con
+PHPUnit 11 sobre una base separada (`kimkelen_modern_test`).
+
+Preparación inicial (una vez):
+
+```powershell
+# Copiá tu DSN real a un archivo ignorado por git:
+# .env.test.local -> DATABASE_URL="mysql://root:root@127.0.0.1:3306/kimkelen_modern?..."
+php bin\console doctrine:database:create --env=test
+php bin\console doctrine:migrations:migrate --env=test --no-interaction
+php bin\console app:load-fixtures --env=test --force --no-debug
+php bin\console app:seed-analytic-demo --env=test
+```
+
+Después, cada vez que quieras verificar:
+
+```powershell
+php bin\phpunit --testdox
+```
+
+> `config/packages/doctrine.yaml` agrega `_test` al nombre de la BD cuando
+> `APP_ENV=test`, así que los tests nunca escriben sobre `kimkelen_modern`.
+
+Próximo paso de esta capa: la UI moderna sobre estos endpoints.
