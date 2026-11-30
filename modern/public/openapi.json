@@ -1,0 +1,195 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Kimkëlen API",
+    "version": "0.1.0",
+    "description": "API JSON de solo lectura del fork modernizado. Usa la misma sesión que el legacy (cookie PHPSESSID). Las respuestas de error tienen la forma {\"error\":{\"code\":…,\"message\":…}}."
+  },
+  "servers": [{ "url": "/", "description": "Servidor actual" }],
+  "security": [{ "cookieAuth": [] }],
+  "paths": {
+    "/api/students": {
+      "get": {
+        "summary": "Listado paginado de estudiantes",
+        "tags": ["Alumnos"],
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Busca por apellido, nombre, legajo o documento." },
+          { "name": "page", "in": "query", "required": false, "schema": { "type": "integer", "default": 1, "minimum": 1 } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 20, "minimum": 1, "maximum": 100 } }
+        ],
+        "responses": {
+          "200": { "description": "Listado paginado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaginatedStudents" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/students/{id}": {
+      "get": {
+        "summary": "Legajo de un estudiante",
+        "tags": ["Alumnos"],
+        "parameters": [{ "$ref": "#/components/parameters/StudentId" }],
+        "responses": {
+          "200": { "description": "Detalle del estudiante", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StudentDetail" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/students/{id}/history": {
+      "get": {
+        "summary": "Historia académica por año lectivo",
+        "tags": ["Alumnos"],
+        "parameters": [{ "$ref": "#/components/parameters/StudentId" }],
+        "responses": {
+          "200": { "description": "Historia académica", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/StudentHistoryEntry" } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/students/{id}/analytical": {
+      "get": {
+        "summary": "Certificado analítico calculado por el flavor activo",
+        "tags": ["Alumnos"],
+        "parameters": [{ "$ref": "#/components/parameters/StudentId" }],
+        "responses": {
+          "200": { "description": "Analítico", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AnalyticalResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": { "type": "apiKey", "in": "cookie", "name": "PHPSESSID", "description": "Sesión iniciada en /login." }
+    },
+    "parameters": {
+      "StudentId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+    },
+    "responses": {
+      "Unauthorized": { "description": "Sin sesión", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Estudiante inexistente", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "integer" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      },
+      "PersonSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "identificationNumber": { "type": "string", "nullable": true },
+          "email": { "type": "string", "nullable": true },
+          "phone": { "type": "string", "nullable": true },
+          "cuil": { "type": "string", "nullable": true },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "CareerSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string", "nullable": true },
+          "startYear": { "type": "integer", "nullable": true }
+        }
+      },
+      "StudentListItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "globalFileNumber": { "type": "string" },
+          "person": { "$ref": "#/components/schemas/PersonSummary" },
+          "careers": { "type": "array", "items": { "$ref": "#/components/schemas/CareerSummary" } }
+        }
+      },
+      "StudentDetail": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "globalFileNumber": { "type": "string" },
+          "person": { "$ref": "#/components/schemas/PersonSummary" },
+          "careers": { "type": "array", "items": { "$ref": "#/components/schemas/CareerSummary" } },
+          "approvedSubjectsCount": { "type": "integer" }
+        }
+      },
+      "PaginatedStudents": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/StudentListItem" } },
+          "page": { "type": "integer" },
+          "limit": { "type": "integer" },
+          "total": { "type": "integer" },
+          "pages": { "type": "integer" }
+        }
+      },
+      "StudentHistorySubject": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "careerYear": { "type": "integer" },
+          "mark": { "type": "string", "nullable": true },
+          "condition": { "type": "string" }
+        }
+      },
+      "StudentHistoryEntry": {
+        "type": "object",
+        "properties": {
+          "schoolYear": { "type": "integer" },
+          "career": { "type": "string" },
+          "careerYear": { "type": "integer" },
+          "status": { "type": "integer" },
+          "statusLabel": { "type": "string" },
+          "subjects": { "type": "array", "items": { "$ref": "#/components/schemas/StudentHistorySubject" } }
+        }
+      },
+      "AnalyticalSubject": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "mark": { "type": "string", "nullable": true },
+          "approved": { "type": "boolean" },
+          "condition": { "type": "string", "nullable": true },
+          "approvedDate": { "type": "string", "format": "date-time", "nullable": true },
+          "schoolName": { "type": "string", "nullable": true }
+        }
+      },
+      "AnalyticalYear": {
+        "type": "object",
+        "properties": {
+          "year": { "type": "integer" },
+          "status": { "type": "string" },
+          "average": { "type": "number", "nullable": true },
+          "subjects": { "type": "array", "items": { "$ref": "#/components/schemas/AnalyticalSubject" } }
+        }
+      },
+      "AnalyticalResponse": {
+        "type": "object",
+        "properties": {
+          "studentId": { "type": "integer" },
+          "flavor": { "type": "string" },
+          "globalFileNumber": { "type": "string" },
+          "career": { "type": "string", "nullable": true },
+          "result": {
+            "type": "object",
+            "properties": {
+              "years": { "type": "array", "items": { "$ref": "#/components/schemas/AnalyticalYear" } },
+              "totalAverage": { "type": "number", "nullable": true }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -56,7 +56,8 @@ php bin/console doctrine:migrations:status
 - [x] Certificado analítico del flavor `demo` (ruta, behaviour y plantilla)
 - [x] Login con usuarios sfGuard + layout legacy de `demo`
 - [x] Módulo Alumnos (listado/búsqueda, legajo e historia académica)
-- [ ] Reportes, API y UI módulo por módulo
+- [x] API JSON de Alumnos con paginación, DTOs y contrato OpenAPI
+- [ ] Reportes y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
@@ -138,3 +139,27 @@ la historia toma los estados de `lib/reference/StudentCareerSchoolYearStatus.cla
 Las consultas que antes estaban en los `Peer` de Propel pasaron a
 `src/Service/StudentService.php`. Todavía no se portaron las acciones de alta,
 inscripción a carrera/año, baja ni edición.
+
+## API JSON (capa moderna, primer corte)
+
+Es de solo lectura y usa la misma sesión del login (`cookie PHPSESSID`). Sin
+sesión responde `401` con `{"error":{"code":401,"message":…}}`; un id inexistente
+responde `404` con el mismo formato.
+
+| Endpoint | Respuesta |
+|---|---|
+| `GET /api/students?query=&page=1&limit=20` | `{data, page, limit, total, pages}`; `limit` máximo 100 |
+| `GET /api/students/{id}` | Legajo, carreras y cantidad de materias aprobadas |
+| `GET /api/students/{id}/history` | Array de años lectivos con estado y materias |
+| `GET /api/students/{id}/analytical` | Analítico calculado por el flavour activo |
+
+Contrato OpenAPI: `/openapi.json`. Visor Swagger UI: `/api-docs` (ambos públicos).
+
+Las respuestas salen de DTOs en `src/Api/Dto/` serializados con
+`symfony/serializer`; las entidades Doctrine nunca se exponen directamente.
+Las consultas están en `src/Api/StudentApiService.php`, que reutiliza
+`StudentService` y el behaviour del analítico. Esto es lo que va a consumir la
+futura SPA: el HTML legacy y la API comparten la misma lógica de negocio.
+
+Próximo paso de esta capa: tests funcionales/automatizados del contrato y,
+después, la UI moderna sobre estos endpoints.
