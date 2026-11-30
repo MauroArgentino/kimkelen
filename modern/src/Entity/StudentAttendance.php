@@ -30,7 +30,7 @@ class StudentAttendance
     #[ORM\JoinColumn(name: 'absence_type_id', referencedColumnName: 'id', nullable: true, onDelete: 'RESTRICT')]
     private ?AbsenceType $absenceType = null;
 
-    #[ORM\Column(name: 'value', type: Types::DECIMAL, precision: 3, scale: 2, nullable: true, options: ['default' => 0])]
+    #[ORM\Column(name: 'value', type: Types::DECIMAL, precision: 3, scale: 2, nullable: true, options: ['default' => '0.00'])]
     private ?string $value = null;
 
     #[ORM\ManyToOne(targetEntity: CourseSubject::class)]

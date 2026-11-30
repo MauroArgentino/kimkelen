@@ -284,8 +284,16 @@ foreach ($classes as $name => $def) {
         $columnAttrs[] = 'nullable: ' . ($nullable ? 'true' : 'false');
 
         $hasDefault = array_key_exists('default', $meta);
+        $isDecimalDefault = $mapped['type'] === 'Types::DECIMAL'
+            && $hasDefault
+            && is_numeric($meta['default'])
+            && strtolower((string) $meta['default']) !== 'null';
+        // MariaDB normaliza los defaults decimales a la escala de la columna (0 -> 0.00).
+        $defaultExpr = $isDecimalDefault
+            ? "'" . number_format((float) $meta['default'], (int) ($mapped['params']['scale'] ?? 2), '.', '') . "'"
+            : renderValue($meta['default'] ?? null);
         if ($hasDefault && strtolower((string) $meta['default']) !== 'null') {
-            $columnAttrs[] = 'options: [\'default\' => ' . renderValue($meta['default']) . ']';
+            $columnAttrs[] = "options: ['default' => $defaultExpr]";
         }
 
         if (!isset($usedProps[$prop])) {
@@ -309,7 +317,7 @@ foreach ($classes as $name => $def) {
         $phpHint = ($nullablePhp ? '?' : '') . ($phpType === 'DateTimeImmutable' ? '\\DateTimeImmutable' : $phpType);
         $defaultInit = $nullablePhp ? ' = null' : '';
         if (!$nullablePhp && $hasDefault) {
-            $defaultInit = ' = ' . renderValue($meta['default']);
+            $defaultInit = ' = ' . $defaultExpr;
         }
 
         $properties[] = '    #[ORM\\Column(' . implode(', ', $columnAttrs) . ")]\n    private $phpHint \$$prop$defaultInit;";

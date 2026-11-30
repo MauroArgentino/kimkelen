@@ -31,7 +31,7 @@ class StudentDisciplinarySanction
     #[ORM\Column(name: 'resolution_date', type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $resolutionDate = null;
 
-    #[ORM\Column(name: 'value', type: Types::DECIMAL, precision: 10, scale: 2, nullable: true, options: ['default' => 1])]
+    #[ORM\Column(name: 'value', type: Types::DECIMAL, precision: 10, scale: 2, nullable: true, options: ['default' => '1.00'])]
     private ?string $value = null;
 
     #[ORM\ManyToOne(targetEntity: DisciplinarySanctionType::class)]

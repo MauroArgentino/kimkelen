@@ -17,7 +17,7 @@ class AbsenceType
     #[ORM\Column(name: 'name', type: Types::STRING, length: 255, nullable: false)]
     private string $name;
 
-    #[ORM\Column(name: 'value', type: Types::DECIMAL, precision: 3, scale: 2, nullable: false, options: ['default' => 0])]
+    #[ORM\Column(name: 'value', type: Types::DECIMAL, precision: 3, scale: 2, nullable: false, options: ['default' => '0.00'])]
     private ?string $value = null;
 
     #[ORM\Column(name: 'method', type: Types::INTEGER, nullable: false, options: ['default' => 0])]
