@@ -59,6 +59,9 @@
                         <a class="buton" href="{{ path('flavors') }}">Flavors</a>
                         <a class="buton" href="{{ path('student_analytical', {id: 1}) }}">Analíticos</a>
                         <a class="buton" href="{{ path('student_index') }}">Alumnos</a>
+                        {% if spa_enabled %}
+                            <a class="buton" href="/app">Interfaz moderna</a>
+                        {% endif %}
                         <span class="buton">Administración</span>
                     </div>
                 {% endif %}

@@ -1,0 +1,33 @@
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { StudentDetailPage } from './pages/StudentDetailPage'
+import { StudentsRoute } from './pages/StudentsPage'
+
+function NotFound() {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <h1 className="text-2xl font-semibold text-slate-900">Página no encontrada</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        La ruta solicitada no existe en la interfaz moderna.
+      </p>
+      <Link className="mt-4 inline-block text-emerald-700 hover:underline" to="/students">
+        Ir al listado de alumnos
+      </Link>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter basename="/app">
+      <Layout>
+        <Routes>
+          <Route element={<Navigate replace to="/students" />} path="/" />
+          <Route element={<StudentsRoute />} path="/students" />
+          <Route element={<StudentDetailPage />} path="/students/:id" />
+          <Route element={<NotFound />} path="*" />
+        </Routes>
+      </Layout>
+    </BrowserRouter>
+  )
+}

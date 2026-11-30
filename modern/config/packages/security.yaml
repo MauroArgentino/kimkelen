@@ -30,6 +30,7 @@ security:
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/(css|images|js|pmJSCookMenuPlugin|sfProtoculousPlugin)/, roles: PUBLIC_ACCESS }
+        - { path: ^/spa/, roles: PUBLIC_ACCESS }
         - { path: ^/(api-docs|openapi\.json)$, roles: PUBLIC_ACCESS }
         # La API responde 401 en JSON cuando no hay sesión (ver StudentApiController).
         - { path: ^/api/, roles: PUBLIC_ACCESS }

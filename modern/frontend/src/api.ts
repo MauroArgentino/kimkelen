@@ -1,0 +1,78 @@
+import type {
+  AnalyticalResponse,
+  PaginatedStudents,
+  StudentDetail,
+  StudentHistoryEntry,
+} from './types'
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+interface ErrorPayload {
+  error?: { code?: number; message?: string }
+}
+
+async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(path, {
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+
+  const payload: unknown = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const message =
+      (payload as ErrorPayload | null)?.error?.message ?? `Error ${response.status}`
+
+    if (response.status === 401) {
+      window.location.assign('/login')
+    }
+
+    throw new ApiError(response.status, message)
+  }
+
+  return payload as T
+}
+
+export function listStudents(
+  params: { query: string; page: number; limit: number },
+  signal?: AbortSignal,
+): Promise<PaginatedStudents> {
+  const search = new URLSearchParams({
+    query: params.query,
+    page: String(params.page),
+    limit: String(params.limit),
+  })
+
+  return request<PaginatedStudents>(`/api/students?${search.toString()}`, signal)
+}
+
+export function getStudent(id: number, signal?: AbortSignal): Promise<StudentDetail> {
+  return request<StudentDetail>(`/api/students/${id}`, signal)
+}
+
+export function getStudentHistory(
+  id: number,
+  signal?: AbortSignal,
+): Promise<StudentHistoryEntry[]> {
+  return request<StudentHistoryEntry[]>(`/api/students/${id}/history`, signal)
+}
+
+export function getStudentAnalytical(
+  id: number,
+  signal?: AbortSignal,
+): Promise<AnalyticalResponse> {
+  return request<AnalyticalResponse>(`/api/students/${id}/analytical`, signal)
+}
+
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Error inesperado'
+}

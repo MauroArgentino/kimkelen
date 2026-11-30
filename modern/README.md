@@ -58,6 +58,7 @@ php bin/console doctrine:migrations:status
 - [x] Módulo Alumnos (listado/búsqueda, legajo e historia académica)
 - [x] API JSON de Alumnos con paginación, DTOs y contrato OpenAPI
 - [x] Tests funcionales del contrato de la API
+- [x] SPA React sobre la API (flag `SPA_ENABLED`, legacy sigue siendo default)
 - [ ] Reportes y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
@@ -160,13 +161,45 @@ Las respuestas salen de DTOs en `src/Api/Dto/` serializados con
 `symfony/serializer`; las entidades Doctrine nunca se exponen directamente.
 Las consultas están en `src/Api/StudentApiService.php`, que reutiliza
 `StudentService` y el behaviour del analítico. Esto es lo que va a consumir la
-futura SPA: el HTML legacy y la API comparten la misma lógica de negocio.
+SPA: el HTML legacy y la API comparten la misma lógica de negocio.
+
+## Interfaz moderna (SPA)
+
+La SPA vive en `frontend/` (React + TypeScript + Vite + Tailwind) y consume
+solo los endpoints anteriores. No tiene estado propio del lado servidor: la
+sesión es la del login legacy y las peticiones usan `credentials: 'same-origin'`.
+
+El default sigue siendo la vista legacy. Para habilitarla:
+
+```powershell
+# .env.local (ignorado por git)
+SPA_ENABLED=1
+```
+
+Ponelo en el archivo, no solo como variable de shell: Symfony Dotenv prioriza
+los valores de `.env.local` sobre los exportados al proceso.
+
+Después, entrá a `/app`. Las rutas internas son `/app/students` y
+`/app/students/{id}`; `SpaController` devuelve el mismo `index.html` para que los
+refresh funcionen, y los assets hashed se sirven desde `/spa/assets/`.
+
+Para regenerar el build que se publica (ya incluido en `public/spa/`):
+
+```powershell
+cd frontend
+npm install
+npm run build
+```
+
+Si la SPA está activa, el menú legacy muestra un link a “Interfaz moderna”. Si
+está desactivada, `/app` redirige a `/student`.
 
 ## Tests
 
 Los tests funcionales viven en `tests/Api/StudentApiTest.php` y cubren 401/404,
-paginación, búsqueda, legajo, historia, analítico y el spec OpenAPI. Corren con
-PHPUnit 11 sobre una base separada (`kimkelen_modern_test`).
+paginación, búsqueda, legajo, historia, analítico y el spec OpenAPI.
+`tests/Controller/SpaTest.php` verifica que la vista legacy siga siendo el
+default. Corren con PHPUnit 11 sobre una base separada (`kimkelen_modern_test`).
 
 Preparación inicial (una vez):
 
@@ -188,4 +221,5 @@ php bin\phpunit --testdox
 > `config/packages/doctrine.yaml` agrega `_test` al nombre de la BD cuando
 > `APP_ENV=test`, así que los tests nunca escriben sobre `kimkelen_modern`.
 
-Próximo paso de esta capa: la UI moderna sobre estos endpoints.
+Próximo paso de esta capa: ampliar la SPA a los otros módulos portados y
+reemplazar el menú estático por `apps/backend/config/menu.yml`.
