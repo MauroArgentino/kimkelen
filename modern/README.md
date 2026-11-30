@@ -51,8 +51,16 @@ php bin/console doctrine:migrations:status
 - [x] Twig, Form, Validator y Security
 - [x] Entidades generadas desde los 7 archivos `../config/*-schema.yml` (103 entidades, 154 relaciones)
 - [x] Migración inicial con 103 tablas (`migrations/Version20261130000000.php`)
-- [ ] Importación de datos de catálogo desde `../data/fixtures`
+- [x] Importación de datos de catálogo desde `../data/fixtures` (84.666 registros)
 - [ ] Migración de flavors: `demo`, `cnba`, `bba`
+
+Para recargar los catálogos:
+
+```powershell
+php bin\console app:load-fixtures --force --no-debug
+```
+
+El comando resuelve las referencias simbólicas de Propel (`country_id: Country_1`, etc.) a IDs reales. Omite las tablas de grupos/permisos de sfGuard y sus passwords; la autenticación se migrará con Symfony Security.
 - [ ] Reportes, API y UI módulo por módulo
 
 Detalles del modelo y procedimiento de regeneración: [`docs/SCHEMA.md`](docs/SCHEMA.md).
